@@ -119,52 +119,52 @@ echo "[2/10] Install Paket Pendukung..."
 apt install openssh-server bind9 dnsutils apache2 php php-cli php-fpm php-mysql php-xml php-curl php-zip php-gd php-intl php-mbstring php-soap php-bcmath php-opcache php-ldap php-redis php-imagick unzip git mariadb-client mariadb-server wget -y
 
 # 3. Konfigurasi DNS (Bind9)
-# Fungsinya: Membuat "buku telepon" agar IP 192.168.10.2 bisa dipanggil dengan nama ukkdaniel.com.
-echo "[3/10] Konfigurasi DNS ukkdaniel.com..."
+# Fungsinya: Membuat "buku telepon" agar IP 192.168.7.3 bisa dipanggil dengan nama bintangukk.com.
+echo "[3/10] Konfigurasi DNS bintangukk.com..."
 cat <<EOF >> /etc/bind/named.conf
-zone "ukkdaniel.com" {
+zone "bintangukk.com" {
     type master;
-    file "/etc/bind/db.daniel";
+    file "/etc/bind/db.bintang";
 };
-zone "10.168.192.in-addr.arpa" {
+zone "7.168.192.in-addr.arpa" {
     type master;
     file "/etc/bind/db.192";
 };
 EOF
 
 # Forward: Mengarahkan Nama ke IP
-cat <<EOF > /etc/bind/db.daniel
+cat <<EOF > /etc/bind/db.bintang
 \$TTL 604800
-@   IN  SOA ukkdaniel.com. root.ukkdaniel.com. (
+@   IN  SOA bintangukk.com. root.bintangukk.com. (
             2       ; Serial
             604800  ; Refresh
             86400   ; Retry
             2419200 ; Expire
             604800 )    ; Negative Cache TTL
 ;
-@   IN  NS  ukkdaniel.com.
-@   IN  A   192.168.10.2
-ns  IN  A   192.168.10.2
+@   IN  NS  bintangukk.com.
+@   IN  A   192.168.7.3
+ns  IN  A   192.168.7.3
 EOF
 
 # Reverse: Mengarahkan IP ke Nama
 cat <<EOF > /etc/bind/db.192
 \$TTL 604800
-@   IN  SOA ukkdaniel.com. root.ukkdaniel.com. (
+@   IN  SOA bintangukk.com. root.bintangukk.com. (
             1       ; Serial
             604800  ; Refresh
             86400   ; Retry
             2419200 ; Expire
             604800 )    ; Negative Cache TTL
 ;
-@   IN  NS  ukkdaniel.com.
-2   IN  PTR ukkdaniel.com.
+@   IN  NS  bintangukk.com.
+3   IN  PTR bintangukk.com.
 EOF
 
 # 4. Resolver & Restart DNS
 # Fungsinya: Memberitahu sistem Debian agar bertanya ke dirinya sendiri saat mencari domain danielukk.com.
 echo "[4/10] Setting DNS Resolver..."
-echo "nameserver 192.168.10.2" > /etc/resolv.conf
+echo "nameserver 192.168.7.3" > /etc/resolv.conf
 echo "nameserver 8.8.8.8" >> /etc/resolv.conf
 systemctl restart bind9
 
@@ -217,4 +217,4 @@ sed -i 's/;max_input_vars = 1000/max_input_vars = 5000/' /etc/php/*/apache2/php.
 
 # 10. Restart & Test
 systemctl restart apache2
-nslookup danielukk.com
+nslookup bintangukk.com
